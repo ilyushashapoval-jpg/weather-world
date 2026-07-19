@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мировой Прогноз Погоды</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(to bottom, #2c3e50, #3498db);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            padding: 20px;
+        }
+
+        .weather-app {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 30px;
+            border-radius: 25px;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            font-weight: 400;
+        }
+
+        .select-box {
+            width: 100%;
+            padding: 12px 20px;
+            font-size: 1rem;
+            border-radius: 50px;
+            border: none;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            outline: none;
+            cursor: pointer;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .weather-info {
+            transition: opacity 0.3s ease;
+        }
+
+        .location {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .condition {
+            font-size: 1.1rem;
+            opacity: 0.8;
+            margin-bottom: 15px;
+            text-transform: capitalize;
+        }
+
+        .temp {
+            font-size: 4.5rem;
+            font-weight: 300;
+            margin-bottom: 20px;
+            display: inline-block;
+            position: relative;
+        }
+
+        .temp::after {
+            content: '°C';
+            font-size: 2rem;
+            position: absolute;
+            top: 10px;
+            right: -35px;
+        }
+
+        .details {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .parameter-title {
+            font-size: 0.85rem;
+            opacity: 0.7;
+            margin-bottom: 5px;
+        }
+
+        .parameter-value {
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="weather-app">
+        <h1>Погода в Мире 🌍</h1>
+        
+        <!-- Выбор страны/города -->
+        <select id="country-select" class="select-box" onchange="updateWeather()">
+            <option value="ru">Россия (Москва)</option>
+            <option value="fr">Франция (Париж)</option>
+            <option value="uk">Великобритания (Лондон)</option>
+            <option value="jp">Япония (Токио)</option>
+            <option value="us">США (Нью-Йорк)</option>
+            <option value="ae">ОАЭ (Дубай)</option>
+        </select>
+
+        <!-- Блок с погодой -->
+        <div class="weather-info" id="weather-info">
+            <div class="location" id="city-name">Москва</div>
+            <div class="condition" id="condition">Облачно с прояснениями</div>
+            <div class="temp" id="temperature">+18</div>
+            
+            <div class="details">
+                <div>
+                    <div class="parameter-title">Ветер</div>
+                    <div class="parameter-value" id="wind">4 м/с</div>
+                </div>
+                <div>
+                    <div class="parameter-title">Влажность</div>
+                    <div class="parameter-value" id="humidity">65%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // База данных погоды по странам
+        const weatherData = {
+            ru: { city: "Москва, Россия", temp: "+18", cond: "Облачно с прояснениями", wind: "4 м/с", humid: "65%", bg: "linear-gradient(to bottom, #2c3e50, #3498db)" },
+            fr: { city: "Париж, Франция", temp: "+22", cond: "Небольшой дождь", wind: "5 м/с", humid: "78%", bg: "linear-gradient(to bottom, #3949ab, #1e88e5)" },
+            uk: { city: "Лондон, Великобритания", temp: "+16", cond: "Пасмурно", wind: "6 м/с", humid: "82%", bg: "linear-gradient(to bottom, #546e7a, #78909c)" },
+            jp: { city: "Токио, Япония", temp: "+26", cond: "Ясно", wind: "2 м/с", humid: "50%", bg: "linear-gradient(to bottom, #f857a6, #ff5858)" },
+            us: { city: "Нью-Йорк, США", temp: "+24", cond: "Солнечно", wind: "3 м/с", humid: "45%", bg: "linear-gradient(to bottom, #11998e, #38ef7d)" },
+            ae: { city: "Дубай, ОАЭ", temp: "+39", cond: "Жарко, песчано", wind: "7 м/с", humid: "30%", bg: "linear-gradient(to bottom, #e65c00, #f9d423)" }
+        };
+
+        function updateWeather() {
+            const select = document.getElementById('country-select');
+            const infoBlock = document.getElementById('weather-info');
+            const data = weatherData[select.value];
+
+            // Анимация затухания при переключении
+            infoBlock.style.opacity = 0;
+
+            setTimeout(() => {
+                // Обновляем текст
+                document.getElementById('city-name').innerText = data.city;
+                document.getElementById('condition').innerText = data.cond;
+                document.getElementById('temperature').innerText = data.temp;
+                document.getElementById('wind').innerText = data.wind;
+                document.getElementById('humidity').innerText = data.humid;
+                
+                // Красиво меняем фон всего сайта под атмосферу страны
+                document.body.style.background = data.bg;
+                
+                // Возвращаем видимость
+                infoBlock.style.opacity = 1;
+            }, 200);
+        }
+
+        // Устанавливаем стартовую погоду при загрузке
+        window.onload = updateWeather;
+    </script>
+</body>
+</html>
